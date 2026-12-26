@@ -2,12 +2,16 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { BookingModal } from './components/BookingModal';
+import { CartToast } from './components/CartToast';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { CatalogProvider } from './context/CatalogContext';
 import { AboutPage } from './pages/AboutPage';
 import { AdminPage } from './pages/AdminPage';
+import { BookingSuccessPage } from './pages/BookingSuccessPage';
+import { CartPage } from './pages/CartPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomeCollectionPage } from './pages/HomeCollectionPage';
 import { HomePage } from './pages/HomePage';
@@ -33,6 +37,9 @@ const AppRoutes: React.FC = () => {
         <Route path="/lab-tests" element={<LabTestsPage />} />
         <Route path="/lab-tests/:slug" element={<TestDetailPage />} />
         <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/booking-success/:bookingId" element={<BookingSuccessPage />} />
         <Route path="/home-collection" element={<HomeCollectionPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
@@ -57,6 +64,7 @@ export function App() {
           </main>
           <Footer />
           <BookingModal />
+          <CartToast />
           <FloatingActions />
         </div>
       </CatalogProvider>

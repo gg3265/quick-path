@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ClipboardList,
   Download,
   Edit3,
   Eye,
@@ -17,12 +18,21 @@ import { PageTransition } from '../components/PageTransition';
 import { useCatalog } from '../context/CatalogContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import {
+  listBookingsWithItems,
+  updateBookingStatus,
+} from '../services/bookingService';
+import {
   DIAGNOSTIC_DISCIPLINES,
   PDF_CATEGORIES,
   formatMrp,
   searchTests,
 } from '../services/catalogService';
-import type { DiagnosticDiscipline, LabTest } from '../types/catalog';
+import type {
+  BookingStatus,
+  BookingWithItems,
+  DiagnosticDiscipline,
+  LabTest,
+} from '../types/catalog';
 
 const SESSION_AUTH_KEY = 'qpd_admin_session_v1';
 
@@ -58,6 +68,8 @@ export const AdminPage: React.FC = () => {
   const [authError, setAuthError] = useState('');
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<'catalogue' | 'bookings'>('catalogue');
+  const [bookings, setBookings] = useState<BookingWithItems[]>(() => listBookingsWithItems());
   const [editingTest, setEditingTest] = useState<LabTest | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [timingsDraft, setTimingsDraft] = useState(labTimings);
@@ -362,7 +374,36 @@ export const AdminPage: React.FC = () => {
               <p className="text-xs text-ink-muted mt-1">
                 {allTests.length.toLocaleString('en-IN')} total records &bull;{' '}
                 {allTests.filter((t) => t.enabled !== false).length.toLocaleString('en-IN')} visible
+                &bull; {bookings.length} customer booking{bookings.length === 1 ? '' : 's'}
               </p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('catalogue')}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === 'catalogue'
+                      ? 'bg-navy text-white'
+                      : 'bg-surface text-ink-muted hover:text-navy'
+                  }`}
+                >
+                  Catalogue &amp; Timings
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBookings(listBookingsWithItems());
+                    setActiveTab('bookings');
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === 'bookings'
+                      ? 'bg-teal-primary text-white'
+                      : 'bg-surface text-ink-muted hover:text-navy'
+                  }`}
+                >
+                  <ClipboardList className="h-3.5 w-3.5" />
+                  <span>Booking Requests ({bookings.length})</span>
+                </button>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -422,8 +463,92 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* Opening Hours Config */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft flex flex-col sm:flex-row sm:items-end gap-4">
+          {activeTab === 'bookings' ? (
+            <div className="space-y-4">
+              {bookings.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-soft">
+                  <p className="font-heading text-lg font-bold text-navy">
+                    No Checkout Bookings Yet
+                  </p>
+                  <p className="text-xs text-ink-muted mt-1">
+                    Bookings submitted via the multi-test checkout form will appear here with all
+                    linked diagnostic tests.
+                  </p>
+                </div>
+              ) : (
+                bookings.map((b) => (
+                  <div
+                    key={b.id}
+                    className="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-sm font-extrabold text-navy">{b.id}</span>
+                          <span className="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-bold text-navy">
+                            {b.collectionType}
+                          </span>
+                          <span className="text-xs text-ink-muted">
+                            {new Date(b.createdAt).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                        <p className="text-sm font-bold text-navy mt-1">
+                          {b.fullName} ({b.age} yrs, {b.gender}) &bull; {b.mobileNumber}
+                        </p>
+                        <p className="text-xs text-ink-muted mt-0.5">
+                          WhatsApp: {b.whatsappNumber} &bull; Date: {b.preferredDate} ({b.preferredTimeSlot})
+                        </p>
+                        <p className="text-xs text-ink-muted mt-0.5">
+                          Address: {b.fullAddress}, {b.pincode}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={b.status}
+                          onChange={(e) => {
+                            updateBookingStatus(b.id, e.target.value as BookingStatus);
+                            setBookings(listBookingsWithItems());
+                            setStatusMessage(`Updated booking ${b.id} status to ${e.target.value}.`);
+                          }}
+                          className="rounded-xl border border-slate-200 bg-surface px-3 py-2 text-xs font-semibold text-navy focus:border-teal-primary focus:outline-none"
+                        >
+                          <option value="Pending Confirmation">Pending Confirmation</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
+                        Linked Tests ({b.items.length}) — Estimated Total: ₹
+                        {b.estimatedTotal.toLocaleString('en-IN')}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {b.items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="rounded-xl bg-surface px-3 py-2 border border-slate-200/70 text-xs flex items-center justify-between gap-2"
+                          >
+                            <span className="font-medium text-navy truncate">
+                              {item.testName} ({item.testCode})
+                            </span>
+                            <span className="font-bold text-teal-primary shrink-0">
+                              {formatMrp(item.price)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Opening Hours Config */}
+              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-soft flex flex-col sm:flex-row sm:items-end gap-4">
             <div className="flex-1">
               <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
                 Laboratory Opening Hours (Displayed on Contact Page)
@@ -537,6 +662,8 @@ export const AdminPage: React.FC = () => {
               </table>
             </div>
           </div>
+            </>
+          )}
         </div>
       </section>
 

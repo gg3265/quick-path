@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CalendarCheck2, MapPin, Menu, Phone, ShoppingBag, X } from 'lucide-react';
+import { CalendarCheck2, MapPin, Menu, Phone, ShoppingCart, X } from 'lucide-react';
 import { BRAND } from '../config/brand';
 import { useCatalog } from '../context/CatalogContext';
 
@@ -56,7 +56,7 @@ export const BrandLogo: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
 
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { openBookingModal, selectedForBooking } = useCatalog();
+  const { openBookingModal, cartCount } = useCatalog();
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -113,17 +113,26 @@ export const Navbar: React.FC = () => {
 
           {/* Right CTAs */}
           <div className="hidden md:flex items-center gap-2.5">
-            {selectedForBooking.length > 0 && (
-              <button
-                type="button"
-                onClick={() => openBookingModal()}
-                className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-mint text-navy text-xs font-semibold hover:bg-teal-light transition-colors"
-                title="View selected tests for booking enquiry"
+            <Link
+              to="/cart"
+              aria-label={`View diagnostic test cart (${cartCount} items)`}
+              className={`relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+                cartCount > 0
+                  ? 'border-teal-primary/30 bg-mint text-navy hover:bg-teal-light'
+                  : 'border-slate-200 bg-white text-navy hover:border-teal-primary hover:text-teal-primary'
+              }`}
+              title="Diagnostic Test Cart"
+            >
+              <ShoppingCart className="h-4 w-4 text-teal-primary" />
+              <span className="hidden xl:inline">Cart</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold ${
+                  cartCount > 0 ? 'bg-teal-primary text-white' : 'bg-slate-200 text-navy'
+                }`}
               >
-                <ShoppingBag className="h-4 w-4 text-teal-primary" />
-                <span>{selectedForBooking.length}</span>
-              </button>
-            )}
+                {cartCount}
+              </span>
+            </Link>
             <a
               href={BRAND.phoneHref}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-navy text-sm font-semibold hover:border-teal-primary hover:text-teal-primary transition-all"
@@ -141,19 +150,26 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
 
-          {/* Mobile Hamburger */}
+          {/* Mobile Hamburger & Cart */}
           <div className="flex md:hidden items-center gap-2">
-            {selectedForBooking.length > 0 && (
-              <button
-                type="button"
-                onClick={() => openBookingModal()}
-                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-mint text-navy text-xs font-bold"
-                aria-label="Open selected tests booking modal"
+            <Link
+              to="/cart"
+              className={`relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-xs font-bold ${
+                cartCount > 0
+                  ? 'border-teal-primary/30 bg-mint text-navy'
+                  : 'border-slate-200 bg-white text-navy'
+              }`}
+              aria-label={`View diagnostic test cart (${cartCount} items)`}
+            >
+              <ShoppingCart className="h-4 w-4 text-teal-primary" />
+              <span
+                className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${
+                  cartCount > 0 ? 'bg-teal-primary text-white' : 'bg-slate-200 text-navy'
+                }`}
               >
-                <ShoppingBag className="h-4 w-4 text-teal-primary" />
-                {selectedForBooking.length}
-              </button>
-            )}
+                {cartCount}
+              </span>
+            </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}

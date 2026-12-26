@@ -1,10 +1,13 @@
 import React from 'react';
-import { CalendarCheck2, MessageCircle, Phone } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { CalendarCheck2, MessageCircle, Phone, ShoppingCart } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../config/brand';
 import { useCatalog } from '../context/CatalogContext';
 
 export const FloatingActions: React.FC = () => {
-  const { selectedForBooking, openBookingModal } = useCatalog();
+  const { pathname } = useLocation();
+  const { cartCount, openBookingModal } = useCatalog();
+  const hideCartPill = pathname === '/cart' || pathname === '/checkout';
 
   const generalWhatsApp = buildWhatsAppUrl(
     `Hello ${BRAND.name}, I would like to enquire about diagnostic tests and booking.`
@@ -12,19 +15,18 @@ export const FloatingActions: React.FC = () => {
 
   return (
     <>
-      {/* Selected Tests Quick Tray Pill */}
-      {selectedForBooking.length > 0 && (
+      {/* Selected Tests Quick Cart Pill (hidden on Cart and Checkout pages to avoid overlap) */}
+      {cartCount > 0 && !hideCartPill && (
         <div className="fixed bottom-20 md:bottom-24 right-4 sm:right-6 z-30">
-          <button
-            type="button"
-            onClick={() => openBookingModal()}
+          <Link
+            to="/cart"
             className="flex items-center gap-2.5 rounded-full bg-navy text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-elevated border border-white/15 hover:bg-teal-primary transition-all"
           >
-            <CalendarCheck2 className="h-4 w-4 text-accent-green" />
+            <ShoppingCart className="h-4 w-4 text-accent-green" />
             <span>
-              Enquire ({selectedForBooking.length} test{selectedForBooking.length > 1 ? 's' : ''})
+              View Cart ({cartCount} test{cartCount > 1 ? 's' : ''})
             </span>
-          </button>
+          </Link>
         </div>
       )}
 

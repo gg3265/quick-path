@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
@@ -20,6 +21,7 @@ import { formatMrp, searchTests } from '../services/catalogService';
 import type { CollectionMethod, LabTest } from '../types/catalog';
 
 export const BookingModal: React.FC = () => {
+  const navigate = useNavigate();
   const {
     tests,
     selectedForBooking,
@@ -305,14 +307,26 @@ export const BookingModal: React.FC = () => {
                     </p>
                   )}
                   {selectedForBooking.length > 0 && (
-                    <p className="text-xs text-ink-muted mt-2">
-                      Catalogue MRP Total:{' '}
-                      <strong className="text-navy">
-                        ₹{estimatedCatalogTotal.sum.toLocaleString('en-IN')}
-                        {estimatedCatalogTotal.hasUnknown ? ' +' : ''}
-                      </strong>{' '}
-                      (Indicative catalogue MRP; confirm final quotation with the lab)
-                    </p>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-ink-muted">
+                        Catalogue MRP Total:{' '}
+                        <strong className="text-navy">
+                          ₹{estimatedCatalogTotal.sum.toLocaleString('en-IN')}
+                          {estimatedCatalogTotal.hasUnknown ? ' +' : ''}
+                        </strong>{' '}
+                        (Indicative catalogue MRP; confirm final quotation with the lab)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleClose();
+                          navigate('/checkout');
+                        }}
+                        className="text-xs font-semibold text-teal-primary hover:underline"
+                      >
+                        Go to Single Checkout &rarr;
+                      </button>
+                    </div>
                   )}
                 </div>
 

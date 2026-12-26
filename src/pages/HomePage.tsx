@@ -21,6 +21,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  ShoppingCart,
   Sparkles,
 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
@@ -77,7 +78,7 @@ export const HomePage: React.FC = () => {
     'Explore a comprehensive diagnostic test catalogue, health packages, and WhatsApp booking assistance at QUICK PATH DIAGNOSIS in Vasai-Virar, Maharashtra.'
   );
 
-  const { tests, loading, openBookingModal } = useCatalog();
+  const { tests, loading, openBookingModal, addToCart, isInCart } = useCatalog();
   const prefersReduced = useReducedMotion();
 
   const disciplineCounts = useMemo(() => {
@@ -434,20 +435,43 @@ export const HomePage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <Link
-                      to={`/lab-tests/${pkg.slug}`}
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-navy hover:border-teal-primary hover:text-teal-primary transition-colors"
-                    >
-                      View Package
-                    </Link>
+                  <div className="space-y-2">
                     <button
                       type="button"
-                      onClick={() => openBookingModal([pkg])}
-                      className="inline-flex items-center justify-center rounded-xl bg-teal-primary px-3 py-2.5 text-xs font-semibold text-white hover:bg-teal-deep transition-colors"
+                      onClick={() => addToCart(pkg)}
+                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                        isInCart(pkg.code)
+                          ? 'border-accent-green bg-mint text-navy'
+                          : 'border-teal-primary/30 bg-mint/40 text-navy hover:bg-mint hover:border-teal-primary'
+                      }`}
                     >
-                      Enquire Now
+                      {isInCart(pkg.code) ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 text-accent-green" />
+                          <span>Added to Cart</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingCart className="h-3.5 w-3.5 text-teal-primary" />
+                          <span>Add to Cart</span>
+                        </>
+                      )}
                     </button>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <Link
+                        to={`/lab-tests/${pkg.slug}`}
+                        className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-navy hover:border-teal-primary hover:text-teal-primary transition-colors"
+                      >
+                        View Package
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openBookingModal([pkg])}
+                        className="inline-flex items-center justify-center rounded-xl bg-teal-primary px-3 py-2.5 text-xs font-semibold text-white hover:bg-teal-deep transition-colors"
+                      >
+                        Enquire Now
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -61,3 +61,59 @@ export interface BookingDraft {
   notes: string;
   prescriptionFileName?: string;
 }
+
+export type CheckoutCollectionType = 'Home Collection' | 'Lab Visit';
+
+export type BookingStatus = 'Pending Confirmation' | 'Confirmed' | 'Cancelled';
+
+export type GenderOption = 'Male' | 'Female' | 'Other';
+
+export interface BookingRecord {
+  id: string;
+  status: BookingStatus;
+  createdAt: string;
+  fullName: string;
+  mobileNumber: string;
+  whatsappNumber: string;
+  age: number;
+  gender: GenderOption;
+  fullAddress: string;
+  pincode: string;
+  collectionType: CheckoutCollectionType;
+  preferredDate: string;
+  preferredTimeSlot: string;
+  additionalInstructions: string;
+  subtotal: number;
+  estimatedTotal: number;
+  hasUnpricedItems: boolean;
+  priceDisclaimerAccepted: boolean;
+}
+
+export interface BookingItemRecord {
+  id: string;
+  bookingId: string;
+  testCode: string;
+  serialNumber: number;
+  testName: string;
+  testCategory: string;
+  price: number | null;
+}
+
+export type BookingWithItems = BookingRecord & {
+  items: BookingItemRecord[];
+};
+
+export interface CreateBookingInput {
+  fullName: string;
+  mobileNumber: string;
+  whatsappNumber: string;
+  age: number;
+  gender: GenderOption;
+  fullAddress: string;
+  pincode: string;
+  collectionType: CheckoutCollectionType;
+  preferredDate: string;
+  preferredTimeSlot: string;
+  additionalInstructions: string;
+  priceDisclaimerAccepted: boolean;
+}

@@ -4,12 +4,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   CalendarCheck2,
+  Check,
   CheckCircle2,
   Clock,
   Droplets,
   FlaskConical,
   MessageCircle,
   Phone,
+  ShoppingCart,
   ThermometerSnowflake,
 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
@@ -26,7 +28,8 @@ import {
 
 export const TestDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { tests, loading, getTestBySlugOrCode, openBookingModal } = useCatalog();
+  const { tests, loading, getTestBySlugOrCode, openBookingModal, addToCart, isInCart, cartCount } =
+    useCatalog();
 
   const test = useMemo(() => {
     if (!slug) return undefined;
@@ -292,6 +295,37 @@ export const TestDetailPage: React.FC = () => {
                 </div>
 
                 <div className="space-y-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => addToCart(test)}
+                    className={`w-full inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold transition-colors ${
+                      isInCart(test.code)
+                        ? 'border-accent-green bg-mint text-navy'
+                        : 'border-teal-primary/40 bg-mint/50 text-navy hover:bg-mint hover:border-teal-primary'
+                    }`}
+                  >
+                    {isInCart(test.code) ? (
+                      <>
+                        <Check className="h-4 w-4 text-accent-green" />
+                        <span>Added to Cart</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingCart className="h-4 w-4 text-teal-primary" />
+                        <span>Add to Cart</span>
+                      </>
+                    )}
+                  </button>
+
+                  {cartCount > 0 && (
+                    <Link
+                      to="/cart"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-surface px-5 py-2.5 text-xs font-semibold text-teal-primary hover:border-teal-primary transition-colors"
+                    >
+                      <span>View Cart ({cartCount} selected) &amp; Checkout</span>
+                    </Link>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => openBookingModal([test])}

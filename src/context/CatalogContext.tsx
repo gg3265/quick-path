@@ -1,5 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  clearStoredCart,
+  getStoredCart,
+  saveStoredCart,
+} from '../services/bookingService';
+import {
   clearStoredOverrides,
   getLabTimings,
   getStoredOverrides,
@@ -12,15 +17,29 @@ import {
 } from '../services/catalogService';
 import type { LabTest } from '../types/catalog';
 
+export interface CartToastState {
+  test: LabTest;
+  status: 'added' | 'already_in_cart';
+  timestamp: number;
+}
+
 interface CatalogContextValue {
   tests: LabTest[]; // enabled tests only (public view)
   allTests: LabTest[]; // all tests including disabled (admin view)
   loading: boolean;
   error: string | null;
   selectedForBooking: LabTest[];
+  cartItems: LabTest[];
+  cartCount: number;
+  cartToast: CartToastState | null;
+  dismissCartToast: () => void;
   bookingModalOpen: boolean;
   openBookingModal: (initialTests?: LabTest[]) => void;
   closeBookingModal: () => void;
+  addToCart: (test: LabTest) => 'added' | 'duplicate';
+  removeFromCart: (code: string) => void;
+  clearCart: () => void;
+  isInCart: (code: string) => boolean;
   addToBookingCart: (test: LabTest) => void;
   removeFromBookingCart: (code: string) => void;
   clearBookingCart: () => void;
@@ -44,7 +63,8 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [overrides, setOverrides] = useState<CatalogOverrides>(() => getStoredOverrides());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedForBooking, setSelectedForBooking] = useState<LabTest[]>([]);
+  const [selectedForBooking, setSelectedForBooking] = useState<LabTest[]>(() => getStoredCart());
+  const [cartToast, setCartToast] = useState<CartToastState | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [labTimings, setLabTimingsState] = useState<string>(() => getLabTimings());
 
@@ -73,6 +93,53 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const tests = useMemo(() => allTests.filter((t) => t.enabled !== false), [allTests]);
 
+  // Persist cart items to localStorage whenever selectedForBooking changes
+  useEffect(() => {
+    saveStoredCart(selectedForBooking);
+  }, [selectedForBooking]);
+
+  // Sync cart item details/MRP against freshly loaded/updated catalog
+  useEffect(() => {
+    if (tests.length === 0) return;
+    setSelectedForBooking((prev) => {
+      if (prev.length === 0) return prev;
+      const byCode = new Map(tests.map((t) => [t.code.toLowerCase(), t]));
+      let changed = false;
+      const next = prev
+        .map((item) => {
+          const fresh = byCode.get(item.code.toLowerCase());
+          if (!fresh) return item;
+          if (fresh.mrp !== item.mrp || fresh.name !== item.name || fresh.slug !== item.slug) {
+            changed = true;
+            return fresh;
+          }
+          return item;
+        })
+        .filter((item) => {
+          const fresh = allTests.find((t) => t.code.toLowerCase() === item.code.toLowerCase());
+          if (fresh && fresh.enabled === false) {
+            changed = true;
+            return false;
+          }
+          return true;
+        });
+      return changed ? next : prev;
+    });
+  }, [tests, allTests]);
+
+  // Auto-dismiss cart toast after 3.5s
+  useEffect(() => {
+    if (!cartToast) return;
+    const timer = window.setTimeout(() => {
+      setCartToast(null);
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [cartToast]);
+
+  const dismissCartToast = useCallback(() => {
+    setCartToast(null);
+  }, []);
+
   const updateOverrides = useCallback((updater: (prev: CatalogOverrides) => CatalogOverrides) => {
     setOverrides((prev) => {
       const next = updater(prev);
@@ -84,9 +151,9 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const openBookingModal = useCallback((initialTests?: LabTest[]) => {
     if (initialTests && initialTests.length > 0) {
       setSelectedForBooking((prev) => {
-        const map = new Map(prev.map((t) => [t.code, t]));
+        const map = new Map(prev.map((t) => [t.code.toLowerCase(), t]));
         for (const item of initialTests) {
-          map.set(item.code, item);
+          map.set(item.code.toLowerCase(), item);
         }
         return Array.from(map.values());
       });
@@ -98,25 +165,52 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setBookingModalOpen(false);
   }, []);
 
-  const addToBookingCart = useCallback((test: LabTest) => {
-    setSelectedForBooking((prev) => {
-      if (prev.some((t) => t.code === test.code)) return prev;
-      return [...prev, test];
-    });
-  }, []);
-
-  const removeFromBookingCart = useCallback((code: string) => {
-    setSelectedForBooking((prev) => prev.filter((t) => t.code !== code));
-  }, []);
-
-  const clearBookingCart = useCallback(() => {
-    setSelectedForBooking([]);
-  }, []);
-
-  const isInBookingCart = useCallback(
-    (code: string) => selectedForBooking.some((t) => t.code === code),
+  const addToCart = useCallback(
+    (test: LabTest): 'added' | 'duplicate' => {
+      const exists = selectedForBooking.some(
+        (t) => t.code.toLowerCase() === test.code.toLowerCase()
+      );
+      if (exists) {
+        setCartToast({ test, status: 'already_in_cart', timestamp: Date.now() });
+        return 'duplicate';
+      }
+      setSelectedForBooking((prev) => {
+        if (prev.some((t) => t.code.toLowerCase() === test.code.toLowerCase())) {
+          return prev;
+        }
+        return [...prev, test];
+      });
+      setCartToast({ test, status: 'added', timestamp: Date.now() });
+      return 'added';
+    },
     [selectedForBooking]
   );
+
+  const removeFromCart = useCallback((code: string) => {
+    const lower = code.toLowerCase();
+    setSelectedForBooking((prev) => prev.filter((t) => t.code.toLowerCase() !== lower));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setSelectedForBooking([]);
+    clearStoredCart();
+  }, []);
+
+  const isInCart = useCallback(
+    (code: string) => selectedForBooking.some((t) => t.code.toLowerCase() === code.toLowerCase()),
+    [selectedForBooking]
+  );
+
+  const addToBookingCart = useCallback(
+    (test: LabTest) => {
+      addToCart(test);
+    },
+    [addToCart]
+  );
+
+  const removeFromBookingCart = removeFromCart;
+  const clearBookingCart = clearCart;
+  const isInBookingCart = isInCart;
 
   const getTestBySlugOrCode = useCallback(
     (slugOrCode: string) => {
@@ -265,9 +359,17 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     loading,
     error,
     selectedForBooking,
+    cartItems: selectedForBooking,
+    cartCount: selectedForBooking.length,
+    cartToast,
+    dismissCartToast,
     bookingModalOpen,
     openBookingModal,
     closeBookingModal,
+    addToCart,
+    removeFromCart,
+    clearCart,
+    isInCart,
     addToBookingCart,
     removeFromBookingCart,
     clearBookingCart,
