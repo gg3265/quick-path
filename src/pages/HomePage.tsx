@@ -78,7 +78,7 @@ export const HomePage: React.FC = () => {
     'Explore a comprehensive diagnostic test catalogue, health packages, and WhatsApp booking assistance at QUICK PATH DIAGNOSIS in Vasai-Virar, Maharashtra.'
   );
 
-  const { tests, loading, openBookingModal, addToCart, isInCart } = useCatalog();
+  const { tests, loading, addToCart, isInCart, cartCount } = useCatalog();
   const prefersReduced = useReducedMotion();
 
   const disciplineCounts = useMemo(() => {
@@ -157,14 +157,13 @@ export const HomePage: React.FC = () => {
                   <span>Explore All Tests</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
+                <Link
+                  to={cartCount > 0 ? '/cart' : '/packages'}
                   className="inline-flex items-center gap-2 rounded-xl border border-navy/20 bg-white px-6 py-3.5 text-sm font-semibold text-navy shadow-soft hover:border-teal-primary hover:text-teal-primary transition-all"
                 >
-                  <CalendarCheck2 className="h-4 w-4 text-teal-primary" />
-                  <span>Book a Test</span>
-                </button>
+                  <ShoppingCart className="h-4 w-4 text-teal-primary" />
+                  <span>{cartCount > 0 ? `View Cart (${cartCount})` : 'Health Packages'}</span>
+                </Link>
               </div>
 
               {/* Three Feature Indicators */}
@@ -435,43 +434,34 @@ export const HomePage: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      to={`/lab-tests/${pkg.slug}`}
+                      className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-navy hover:border-teal-primary hover:text-teal-primary transition-colors"
+                    >
+                      View Package
+                    </Link>
                     <button
                       type="button"
                       onClick={() => addToCart(pkg)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
                         isInCart(pkg.code)
                           ? 'border-accent-green bg-mint text-navy'
-                          : 'border-teal-primary/30 bg-mint/40 text-navy hover:bg-mint hover:border-teal-primary'
+                          : 'border-teal-primary bg-teal-primary text-white hover:bg-teal-deep hover:border-teal-deep'
                       }`}
                     >
                       {isInCart(pkg.code) ? (
                         <>
-                          <CheckCircle2 className="h-3.5 w-3.5 text-accent-green" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-accent-green shrink-0" />
                           <span>Added to Cart</span>
                         </>
                       ) : (
                         <>
-                          <ShoppingCart className="h-3.5 w-3.5 text-teal-primary" />
+                          <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
                           <span>Add to Cart</span>
                         </>
                       )}
                     </button>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <Link
-                        to={`/lab-tests/${pkg.slug}`}
-                        className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-navy hover:border-teal-primary hover:text-teal-primary transition-colors"
-                      >
-                        View Package
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => openBookingModal([pkg])}
-                        className="inline-flex items-center justify-center rounded-xl bg-teal-primary px-3 py-2.5 text-xs font-semibold text-white hover:bg-teal-deep transition-colors"
-                      >
-                        Enquire Now
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>

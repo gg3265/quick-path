@@ -426,7 +426,7 @@ export const CheckoutPage: React.FC = () => {
                         <Home className="h-5 w-5" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-navy">Home Collection</p>
+                        <p className="text-sm font-bold text-navy">Home Sample Collection</p>
                         <p className="text-[11px] text-ink-muted">
                           Sample collection request at your address
                         </p>
@@ -458,7 +458,7 @@ export const CheckoutPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-navy mb-1.5">
-                      Full Address *
+                      Complete Address *
                     </label>
                     <div className="relative">
                       <MapPin className="h-4 w-4 text-slate-400 absolute left-3.5 top-3" />
@@ -525,7 +525,7 @@ export const CheckoutPage: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-semibold text-navy mb-1.5">
-                      Preferred Time Slot *
+                      Preferred Time *
                     </label>
                     <div className="relative">
                       <Clock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

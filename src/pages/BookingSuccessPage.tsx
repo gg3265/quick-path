@@ -143,7 +143,7 @@ export const BookingSuccessPage: React.FC = () => {
                 className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-sm font-bold text-white shadow-soft hover:bg-teal-primary transition-colors"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>Send Booking Details on WhatsApp</span>
+                <span>Confirm on WhatsApp</span>
               </a>
               <a
                 href={BRAND.phoneHref}

@@ -2,13 +2,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  CalendarCheck2,
   CheckCircle2,
   ClipboardList,
   HeartHandshake,
   MessageCircle,
   Microscope,
   Phone,
+  ShoppingCart,
 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { BRAND, buildWhatsAppUrl } from '../config/brand';
@@ -21,7 +21,7 @@ export const AboutPage: React.FC = () => {
     'Learn about QUICK PATH DIAGNOSIS in Vasai-Virar, Maharashtra—our patient-first diagnostic philosophy, transparent test catalogue, and laboratory services.'
   );
 
-  const { tests, openBookingModal } = useCatalog();
+  const { tests, cartCount } = useCatalog();
 
   const whatsappUrl = buildWhatsAppUrl(
     `Hello ${BRAND.name}, I would like to connect with your diagnostic laboratory team.`
@@ -55,14 +55,13 @@ export const AboutPage: React.FC = () => {
                   <span>Explore Lab Tests</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => openBookingModal()}
+                <Link
+                  to={cartCount > 0 ? '/cart' : '/packages'}
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-5 py-3.5 text-sm font-semibold text-navy hover:border-teal-primary"
                 >
-                  <CalendarCheck2 className="h-4 w-4 text-teal-primary" />
-                  <span>Book a Test</span>
-                </button>
+                  <ShoppingCart className="h-4 w-4 text-teal-primary" />
+                  <span>{cartCount > 0 ? `View Cart (${cartCount})` : 'Health Packages'}</span>
+                </Link>
               </div>
             </div>
 

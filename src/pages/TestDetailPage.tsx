@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
-  CalendarCheck2,
   Check,
   CheckCircle2,
   Clock,
@@ -28,7 +27,7 @@ import {
 
 export const TestDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { tests, loading, getTestBySlugOrCode, openBookingModal, addToCart, isInCart, cartCount } =
+  const { tests, loading, getTestBySlugOrCode, addToCart, isInCart, cartCount } =
     useCatalog();
 
   const test = useMemo(() => {
@@ -301,7 +300,7 @@ export const TestDetailPage: React.FC = () => {
                     className={`w-full inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3.5 text-sm font-semibold transition-colors ${
                       isInCart(test.code)
                         ? 'border-accent-green bg-mint text-navy'
-                        : 'border-teal-primary/40 bg-mint/50 text-navy hover:bg-mint hover:border-teal-primary'
+                        : 'border-teal-primary bg-teal-primary text-white shadow-soft hover:bg-teal-deep hover:border-teal-deep'
                     }`}
                   >
                     {isInCart(test.code) ? (
@@ -311,7 +310,7 @@ export const TestDetailPage: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <ShoppingCart className="h-4 w-4 text-teal-primary" />
+                        <ShoppingCart className="h-4 w-4" />
                         <span>Add to Cart</span>
                       </>
                     )}
@@ -320,20 +319,11 @@ export const TestDetailPage: React.FC = () => {
                   {cartCount > 0 && (
                     <Link
                       to="/cart"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-surface px-5 py-2.5 text-xs font-semibold text-teal-primary hover:border-teal-primary transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-teal-primary/30 bg-surface px-5 py-3 text-sm font-semibold text-teal-primary hover:bg-mint/40 transition-colors"
                     >
-                      <span>View Cart ({cartCount} selected) &amp; Checkout</span>
+                      <span>View Cart ({cartCount}) &amp; Checkout</span>
                     </Link>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() => openBookingModal([test])}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-primary px-5 py-3.5 text-sm font-semibold text-white shadow-soft hover:bg-teal-deep transition-colors"
-                  >
-                    <CalendarCheck2 className="h-4 w-4" />
-                    <span>Book This Test</span>
-                  </button>
 
                   <a
                     href={whatsappUrl}

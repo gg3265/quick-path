@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { BookingModal } from './components/BookingModal';
 import { CartToast } from './components/CartToast';
 import { FloatingActions } from './components/FloatingActions';
 import { Footer } from './components/Footer';
@@ -63,7 +62,6 @@ export function App() {
             <AppRoutes />
           </main>
           <Footer />
-          <BookingModal />
           <CartToast />
           <FloatingActions />
         </div>

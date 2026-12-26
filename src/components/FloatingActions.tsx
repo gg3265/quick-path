@@ -1,12 +1,12 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarCheck2, MessageCircle, Phone, ShoppingCart } from 'lucide-react';
+import { MessageCircle, Phone, ShoppingCart } from 'lucide-react';
 import { BRAND, buildWhatsAppUrl } from '../config/brand';
 import { useCatalog } from '../context/CatalogContext';
 
 export const FloatingActions: React.FC = () => {
   const { pathname } = useLocation();
-  const { cartCount, openBookingModal } = useCatalog();
+  const { cartCount } = useCatalog();
   const hideCartPill = pathname === '/cart' || pathname === '/checkout';
 
   const generalWhatsApp = buildWhatsAppUrl(
@@ -60,14 +60,13 @@ export const FloatingActions: React.FC = () => {
           <MessageCircle className="h-4 w-4" />
           WhatsApp
         </a>
-        <button
-          type="button"
-          onClick={() => openBookingModal()}
+        <Link
+          to={cartCount > 0 ? '/cart' : '/lab-tests'}
           className="flex-[1.3] flex items-center justify-center gap-1.5 rounded-xl bg-teal-primary py-2.5 text-xs font-semibold text-white"
         >
-          <CalendarCheck2 className="h-4 w-4" />
-          Book Test
-        </button>
+          <ShoppingCart className="h-4 w-4" />
+          <span>{cartCount > 0 ? `Cart (${cartCount})` : 'Add Tests'}</span>
+        </Link>
       </div>
     </>
   );

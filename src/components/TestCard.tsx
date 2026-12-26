@@ -10,7 +10,7 @@ interface TestCardProps {
 }
 
 export const TestCard: React.FC<TestCardProps> = ({ test }) => {
-  const { openBookingModal, addToCart, isInCart } = useCatalog();
+  const { addToCart, isInCart } = useCatalog();
   const inCart = isInCart(test.code);
   const sampleSummary = getPrimarySampleSummary(test);
 
@@ -88,34 +88,27 @@ export const TestCard: React.FC<TestCardProps> = ({ test }) => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div>
           <button
             type="button"
             onClick={() => addToCart(test)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
+            className={`w-full inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
               inCart
                 ? 'border-accent-green bg-mint text-navy'
-                : 'border-teal-primary/30 bg-mint/40 text-navy hover:bg-mint hover:border-teal-primary'
+                : 'border-teal-primary bg-teal-primary text-white hover:bg-teal-deep hover:border-teal-deep'
             }`}
           >
             {inCart ? (
               <>
-                <Check className="h-3.5 w-3.5 text-accent-green shrink-0" />
+                <Check className="h-4 w-4 text-accent-green shrink-0" />
                 <span>Added to Cart</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="h-3.5 w-3.5 text-teal-primary shrink-0" />
+                <ShoppingCart className="h-4 w-4 shrink-0" />
                 <span>Add to Cart</span>
               </>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={() => openBookingModal([test])}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-navy px-3 py-2.5 text-xs font-semibold text-white hover:bg-teal-primary transition-colors"
-          >
-            Book Now
           </button>
         </div>
       </div>

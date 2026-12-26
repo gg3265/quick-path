@@ -56,7 +56,7 @@ export const BrandLogo: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
 
 export const Navbar: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { openBookingModal, cartCount } = useCatalog();
+  const { cartCount } = useCatalog();
 
   return (
     <header className="sticky top-0 z-40 w-full">
@@ -92,14 +92,14 @@ export const Navbar: React.FC = () => {
           <BrandLogo />
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
                 end={link.to === '/'}
                 className={({ isActive }) =>
-                  `px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  `whitespace-nowrap px-2.5 xl:px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     isActive
                       ? 'bg-mint/70 text-navy font-semibold'
                       : 'text-ink-muted hover:text-navy hover:bg-slate-100/80'
@@ -112,18 +112,18 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Right CTAs */}
-          <div className="hidden md:flex items-center gap-2.5">
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <Link
               to="/cart"
               aria-label={`View diagnostic test cart (${cartCount} items)`}
-              className={`relative inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+              className={`relative whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-sm font-semibold transition-all ${
                 cartCount > 0
                   ? 'border-teal-primary/30 bg-mint text-navy hover:bg-teal-light'
                   : 'border-slate-200 bg-white text-navy hover:border-teal-primary hover:text-teal-primary'
               }`}
               title="Diagnostic Test Cart"
             >
-              <ShoppingCart className="h-4 w-4 text-teal-primary" />
+              <ShoppingCart className="h-4 w-4 text-teal-primary shrink-0" />
               <span className="hidden xl:inline">Cart</span>
               <span
                 className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold ${
@@ -135,19 +135,18 @@ export const Navbar: React.FC = () => {
             </Link>
             <a
               href={BRAND.phoneHref}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-navy text-sm font-semibold hover:border-teal-primary hover:text-teal-primary transition-all"
+              className="whitespace-nowrap inline-flex items-center gap-2 px-3 xl:px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-navy text-sm font-semibold hover:border-teal-primary hover:text-teal-primary transition-all"
             >
-              <Phone className="h-4 w-4" />
+              <Phone className="h-4 w-4 shrink-0" />
               <span>Call Now</span>
             </a>
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-primary text-white text-sm font-semibold shadow-sm hover:bg-teal-deep active:scale-[0.98] transition-all"
+            <Link
+              to={cartCount > 0 ? '/cart' : '/lab-tests'}
+              className="whitespace-nowrap inline-flex items-center gap-2 px-3.5 xl:px-4 py-2.5 rounded-xl bg-teal-primary text-white text-sm font-semibold shadow-sm hover:bg-teal-deep active:scale-[0.98] transition-all"
             >
-              <CalendarCheck2 className="h-4 w-4" />
-              <span>Book a Test</span>
-            </button>
+              <CalendarCheck2 className="h-4 w-4 shrink-0" />
+              <span>{cartCount > 0 ? 'Checkout' : 'Explore Tests'}</span>
+            </Link>
           </div>
 
           {/* Mobile Hamburger & Cart */}
@@ -218,17 +217,14 @@ export const Navbar: React.FC = () => {
                     <Phone className="h-4 w-4 text-teal-primary" />
                     Call Now
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openBookingModal();
-                    }}
+                  <Link
+                    to={cartCount > 0 ? '/cart' : '/lab-tests'}
+                    onClick={() => setMobileOpen(false)}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-primary text-white text-sm font-semibold"
                   >
                     <CalendarCheck2 className="h-4 w-4" />
-                    Book a Test
-                  </button>
+                    <span>{cartCount > 0 ? `Cart (${cartCount})` : 'Explore Tests'}</span>
+                  </Link>
                 </div>
               </div>
             </motion.div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, Search, ShoppingCart, Sparkles, X } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext';
 import { formatMrp, searchTests } from '../services/catalogService';
 
@@ -16,7 +16,7 @@ const VERIFIED_SHORTCUTS = [
 ];
 
 export const SearchBox: React.FC = () => {
-  const { tests } = useCatalog();
+  const { tests, addToCart, isInCart } = useCatalog();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -130,32 +130,62 @@ export const SearchBox: React.FC = () => {
           {suggestions.length > 0 ? (
             <>
               <ul role="listbox" className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-                {suggestions.map((item, idx) => (
-                  <li key={item.code}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        navigate(`/lab-tests/${item.slug}`);
-                      }}
-                      className={`w-full text-left px-4 py-3 flex items-center justify-between gap-4 transition-colors ${
+                {suggestions.map((item, idx) => {
+                  const added = isInCart(item.code);
+                  return (
+                    <li
+                      key={item.code}
+                      className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors ${
                         idx === activeIdx ? 'bg-mint/60' : 'hover:bg-surface'
                       }`}
                     >
-                      <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          navigate(`/lab-tests/${item.slug}`);
+                        }}
+                        className="min-w-0 flex-1 text-left"
+                      >
                         <p className="text-sm font-semibold text-navy truncate">{item.name}</p>
                         <p className="text-xs text-ink-muted flex items-center gap-2 mt-0.5">
                           <span className="font-mono text-teal-primary">{item.code}</span>
                           <span>&bull;</span>
                           <span>{item.category}</span>
                         </p>
+                      </button>
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="font-heading text-sm font-bold text-navy">
+                          {formatMrp(item.mrp)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(item);
+                          }}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            added
+                              ? 'border border-accent-green bg-mint text-navy'
+                              : 'bg-teal-primary text-white hover:bg-teal-deep'
+                          }`}
+                        >
+                          {added ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-accent-green" />
+                              <span>Added</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingCart className="h-3.5 w-3.5" />
+                              <span>Add</span>
+                            </>
+                          )}
+                        </button>
                       </div>
-                      <span className="font-heading text-sm font-bold text-navy shrink-0">
-                        {formatMrp(item.mrp)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
               <button
                 type="button"
